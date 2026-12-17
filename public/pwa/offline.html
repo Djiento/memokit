@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#6674dc">
+    <meta name="description" content="Consultez localement les mémos MemoKit déjà chargés sur cet appareil.">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="stylesheet" href="/pwa/offline.css">
+    <title>MemoKit hors ligne</title>
+  </head>
+  <body>
+    <header class="offline-header">
+      <a class="offline-brand" href="/memos"><img src="/logo.png" alt="MemoKit"></a>
+      <div class="offline-header-actions">
+        <span id="connection-state" class="connection-state">Connexion inconnue</span>
+        <button id="clear-local-data" class="button button-quiet" type="button">Effacer les données locales</button>
+      </div>
+    </header>
+    <main class="offline-main">
+      <div class="offline-notice">
+        <strong>Mode hors ligne</strong>
+        <span>Vos changements restent sur cet appareil. Ils ne sont pas synchronisés avec Supabase.</span>
+      </div>
+      <div id="offline-content" aria-live="polite">
+        <p>Chargement des données locales…</p>
+      </div>
+    </main>
+    <script defer src="/pwa/offline-store.js"></script>
+    <script defer src="/pwa/offline-app.js"></script>
+  </body>
+</html>

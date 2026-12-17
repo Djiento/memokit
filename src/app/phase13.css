@@ -1,0 +1,25 @@
+.pwa-install-help{position:relative}
+.brand-logo{display:block;width:112px;height:30px;object-fit:cover;object-position:center 50%;border-radius:3px;background:#fff}
+.marketing-header .brand{flex-shrink:0}
+.marketing-footer .brand-logo{width:90px;height:24px}
+.mock-logo-icon,.mock-app-icon{object-fit:contain}
+.mock-logo-icon{width:17px;height:17px}
+.mock-app-icon{width:12px;height:12px}
+.sidebar-brand .brand-logo{width:112px;height:30px}
+@media(max-width:480px){.marketing-header .brand-logo,.auth-header .brand-logo{width:96px;height:26px}.sidebar-brand .brand-logo{width:84px;height:23px}}
+@media(max-width:420px){.marketing-header .pwa-install-help{display:none}}
+.pwa-install-help>summary{list-style:none;cursor:pointer}
+.pwa-install-help>summary::-webkit-details-marker{display:none}
+.pwa-install-help>p,.pwa-install-help>[role=status]{position:absolute;z-index:10;right:0;width:min(290px,calc(100vw - 32px));margin:8px 0 0;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);box-shadow:var(--shadow);color:var(--muted);font-size:12px}
+.pwa-install-help>[role=status]{top:100%;margin-top:57px}
+.offline-status-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 34px;border-bottom:1px solid var(--line);background:var(--surface-soft);color:var(--muted);font-size:11px}
+.offline-status-banner>div{display:flex;min-width:0;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.offline-status-banner strong{color:var(--green);font-size:11px}
+.offline-status-banner.is-offline{border-color:#f0d99c;background:#fff8e6}
+.offline-status-banner.is-offline strong{color:#ad7918}
+.dark .offline-status-banner.is-offline{border-color:#665524;background:#342d1b}
+.dark .offline-status-banner.is-offline strong{color:#edc262}
+.offline-status-error{color:#a33d4b}
+.dark .offline-status-error{color:#f0a3ab}
+@media(max-width:760px){.offline-status-banner{align-items:flex-start;flex-direction:column;padding:8px 16px}.topbar-actions .pwa-install-help{display:none}}
+@media(max-width:520px){.marketing-header .pwa-install-help>summary{max-width:95px;overflow:hidden;padding:7px 8px;white-space:nowrap}.offline-status-banner>div{gap:4px 8px}}

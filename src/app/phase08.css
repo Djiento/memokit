@@ -1,0 +1,833 @@
+:root {
+  --font-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-size-body: 16px;
+  --font-size-secondary: 14px;
+  --font-size-meta: 13px;
+  --line-height-body: 1.65;
+  --muted: #656d80;
+}
+
+.dark {
+  --muted: #b1b8c8;
+}
+
+html,
+body {
+  font-family: var(--font-body);
+}
+
+body {
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+.button {
+  min-height: 42px;
+  font-size: 14px;
+}
+
+.button-small {
+  min-height: 38px;
+  font-size: 13px;
+}
+
+.icon-button {
+  width: 42px;
+  height: 42px;
+}
+
+.eyebrow {
+  font-size: 11px;
+}
+
+.workspace-switcher strong,
+.profile-row strong {
+  font-size: 13px;
+}
+
+.workspace-switcher small,
+.profile-row small,
+.sidebar-label {
+  font-size: 12px;
+}
+
+.nav-link {
+  min-height: 42px;
+  height: auto;
+  font-size: 14px;
+}
+
+.nav-count,
+.storage-heading,
+.storage-card small {
+  font-size: 12px;
+}
+
+.workspace-topbar {
+  min-height: 64px;
+  height: auto;
+}
+
+.breadcrumb,
+.search-trigger {
+  font-size: 13px;
+}
+
+.search-trigger {
+  min-height: 40px;
+}
+
+.search-trigger kbd {
+  font-size: 11px;
+}
+
+.workspace-content {
+  padding-top: 36px;
+}
+
+.page-heading h1,
+.dashboard-heading h1 {
+  font-size: clamp(25px, 2vw, 30px);
+}
+
+.page-heading p,
+.dashboard-heading p,
+.section-heading p,
+.stat-note,
+.settings-text small,
+.settings-callout p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.page-heading .eyebrow {
+  font-size: 11px;
+}
+
+.stat-label,
+.section-heading h2,
+.settings-text strong,
+.settings-callout strong {
+  font-size: 15px;
+}
+
+.stat-card {
+  min-height: 138px;
+}
+
+.stat-icon {
+  width: 36px;
+  height: 36px;
+}
+
+.text-link,
+.recent-empty h3,
+.empty-state h3 {
+  font-size: 14px;
+}
+
+.recent-empty > p,
+.empty-state > p,
+.empty-note,
+.demo-label,
+.quick-footer {
+  font-size: 13px;
+}
+
+.shortcut-text strong,
+.getting-started strong {
+  font-size: 14px;
+}
+
+.shortcut-text small,
+.getting-started p {
+  font-size: 13px;
+}
+
+.settings-row {
+  min-height: 82px;
+}
+
+.settings-badge,
+.quick-badge {
+  font-size: 11px;
+}
+
+.auth-back,
+.auth-intro,
+.auth-form label,
+.auth-status,
+.auth-detail,
+.auth-switch,
+.auth-legal,
+.auth-footer,
+.form-help,
+.auth-divider {
+  font-size: 14px;
+}
+
+.auth-card .eyebrow {
+  font-size: 11px;
+}
+
+.auth-card h1 {
+  font-size: 27px;
+}
+
+.auth-card {
+  padding: 28px;
+}
+
+.auth-form label {
+  margin-bottom: 7px;
+}
+
+.auth-form input {
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.auth-submit,
+.button-oauth {
+  min-height: 44px;
+  font-size: 14px;
+}
+
+.marketing-nav a,
+.marketing-footer a:not(.brand),
+.hero-secondary {
+  font-size: 14px;
+}
+
+.hero-lede {
+  font-size: 16px;
+}
+
+.hero-kicker,
+.hero-points,
+.feature-card p,
+.cta-section p {
+  font-size: 13px;
+}
+
+.feature-card h3 {
+  font-size: 16px;
+}
+
+.features-heading > p {
+  font-size: 15px;
+}
+
+.memo-filters select,
+.memo-search-field,
+.memo-search-field input,
+.memo-list-toolbar,
+.memo-form label,
+.technology-create-form label,
+.memo-form input,
+.memo-form select,
+.memo-form textarea,
+.technology-create-form input,
+.technology-create-form select,
+.memo-form-alert,
+.memo-markdown-preview,
+.memo-history-empty,
+.memo-list-empty-note {
+  font-size: 15px;
+}
+
+.memo-filters select,
+.memo-search-field {
+  min-height: 42px;
+  height: auto;
+}
+
+.memo-card {
+  padding: 18px;
+}
+
+.memo-card-title h2 {
+  font-size: 17px;
+}
+
+.memo-card-description,
+.memo-detail-description,
+.memo-detail-footer,
+.memo-detail-meta,
+.memo-pagination,
+.memo-revision summary,
+.memo-optional,
+.memo-field-hint {
+  font-size: 13px;
+}
+
+.memo-card-meta,
+.memo-card-footer,
+.memo-type-badge,
+.memo-tag-chip,
+.memo-visibility,
+.memo-form-error {
+  font-size: 12px;
+}
+
+.memo-form label,
+.technology-create-form label {
+  font-weight: 650;
+}
+
+.memo-form input,
+.memo-form select,
+.memo-form textarea,
+.technology-create-form input,
+.technology-create-form select {
+  min-height: 44px;
+}
+
+.memo-form textarea {
+  min-height: 90px;
+}
+
+.memo-form-error {
+  font-size: 13px;
+}
+
+.memo-form-footer .button {
+  min-height: 44px;
+}
+
+.memo-detail-header h1 {
+  font-size: clamp(24px, 2.4vw, 30px);
+}
+
+.memo-code-editor .cm-content,
+.memo-code-editor .cm-gutter,
+.memo-code-preview {
+  font-size: 14px;
+}
+
+.memo-code-editor .cm-line {
+  line-height: 1.65;
+}
+
+.technology-row strong,
+.dashboard-recent-item strong {
+  font-size: 14px;
+}
+
+.technology-row small,
+.dashboard-recent-item small {
+  font-size: 13px;
+}
+
+.category-card h2 {
+  font-size: 17px;
+}
+
+.category-card p,
+.category-card footer,
+.memo-code-editor-loading {
+  font-size: 13px;
+}
+
+.organization-page-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.organization-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px;
+}
+
+.organization-search,
+.organization-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.organization-search {
+  flex: 1 1 250px;
+}
+
+.organization-search input,
+.organization-filter select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  outline: none;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+}
+
+.organization-search input:focus,
+.organization-filter select:focus,
+.organization-form input:focus,
+.organization-form select:focus,
+.organization-form textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px #6674dc16;
+}
+
+.organization-filter {
+  flex: 0 1 230px;
+}
+
+.organization-editor {
+  padding: 20px;
+}
+
+.organization-editor > h2 {
+  margin: 0 0 5px;
+  font-size: 19px;
+}
+
+.organization-editor > p {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.organization-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 15px;
+}
+
+.organization-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.organization-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.organization-form input,
+.organization-form select,
+.organization-form textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  outline: none;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+}
+
+.organization-form input[type="color"] {
+  padding: 4px;
+}
+
+.organization-form textarea {
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.organization-form-wide {
+  grid-column: 1 / -1;
+}
+
+.organization-form-actions,
+.organization-card-actions,
+.technology-library-meta,
+.collection-card-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.organization-form-actions,
+.collection-card-footer {
+  justify-content: flex-end;
+}
+
+.organization-delete {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.organization-delete .memo-success {
+  font-size: 13px;
+}
+
+.official-technology-action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.official-technology-action .button {
+  max-width: 100%;
+}
+
+.organization-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.organization-card {
+  min-width: 0;
+}
+
+.organization-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.organization-title-row h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.official-badge {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.organization-card-footer,
+.technology-library-meta {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.organization-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.organization-card-actions {
+  margin-top: 14px;
+}
+
+.organization-card-actions .text-link {
+  margin-right: auto;
+}
+
+.organization-hint {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.technology-library,
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.technology-library-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+}
+
+.technology-library-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.technology-library-info h2,
+.collection-card h2 {
+  margin: 0;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.technology-library-category,
+.collection-technology {
+  margin: 5px 0;
+  color: var(--primary);
+  font-size: 13px;
+}
+
+.technology-library-description,
+.collection-description {
+  margin: 7px 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.technology-library-meta {
+  margin-top: 10px;
+}
+
+.organization-actions-column {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.collection-card {
+  min-width: 0;
+  padding: 17px;
+}
+
+.collection-card .settings-icon {
+  margin-bottom: 10px;
+}
+
+.collection-card-footer {
+  justify-content: space-between;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.collection-card .organization-card-actions {
+  justify-content: flex-end;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.status-message {
+  font-size: 14px;
+}
+
+@media (max-width: 1050px) {
+  .organization-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.sidebar {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+@media (max-width: 760px) {
+  .workspace-topbar {
+    min-height: 54px;
+    padding: 6px 16px;
+  }
+
+  .workspace-content {
+    padding: 24px 17px 38px;
+  }
+
+  .sidebar {
+    position: relative;
+    z-index: 20;
+    padding: 10px 14px;
+    background: var(--surface);
+    overflow: visible;
+  }
+
+  .sidebar-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 10px;
+    overflow: visible;
+  }
+
+  .sidebar-nav .nav-link {
+    min-height: 42px;
+    height: auto;
+    min-width: 0;
+    padding: 6px 8px;
+    font-size: 12px;
+    line-height: 1.25;
+    white-space: normal;
+  }
+
+  .sidebar-bottom {
+    display: block;
+    margin-top: 12px;
+  }
+
+  .page-heading {
+    align-items: flex-start;
+  }
+
+  .organization-grid,
+  .technology-library,
+  .collection-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .memo-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .memo-form-side {
+    padding-top: 16px;
+  }
+
+  .memo-card-meta,
+  .memo-card-footer,
+  .memo-detail-meta {
+    font-size: 13px;
+  }
+
+  .memo-code-editor .cm-content,
+  .memo-code-editor .cm-gutter,
+  .memo-code-preview {
+    font-size: 13px;
+  }
+
+  .auth-card-wrap {
+    max-width: 460px;
+  }
+
+  .auth-card {
+    padding: 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .workspace-content {
+    padding: 20px 13px 32px;
+  }
+
+  .page-heading h1,
+  .dashboard-heading h1 {
+    font-size: 24px;
+  }
+
+  .page-heading p,
+  .dashboard-heading p {
+    font-size: 14px;
+  }
+
+  .organization-toolbar {
+    align-items: stretch;
+    padding: 11px;
+  }
+
+  .organization-search,
+  .organization-filter {
+    flex-basis: 100%;
+  }
+
+  .organization-toolbar > .button {
+    width: 100%;
+  }
+
+  .organization-grid,
+  .technology-library,
+  .collection-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .organization-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .organization-form-wide {
+    grid-column: auto;
+  }
+
+  .organization-editor {
+    padding: 15px;
+  }
+
+  .organization-form-actions {
+    justify-content: stretch;
+  }
+
+  .organization-form-actions .button {
+    flex: 1;
+  }
+
+  .technology-library-card {
+    padding: 14px;
+  }
+
+  .organization-actions-column {
+    align-items: stretch;
+  }
+
+  .official-technology-action {
+    align-items: stretch;
+  }
+
+  .category-card footer {
+    font-size: 13px;
+  }
+
+  .memo-card-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .memo-detail-panel,
+  .memo-history-panel,
+  .memo-form-panel {
+    padding: 15px;
+  }
+
+  .memo-form-footer {
+    flex-direction: column-reverse;
+  }
+
+  .memo-form-footer .button {
+    width: 100%;
+  }
+
+  .auth-shell {
+    padding: 0 16px;
+  }
+
+  .auth-card {
+    padding: 21px 18px;
+  }
+
+  .auth-form input {
+    min-height: 46px;
+  }
+}
