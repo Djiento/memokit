@@ -164,7 +164,7 @@ export async function requestEmailChangeAction(
     const requestHeaders = await headers();
     const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
     const protocol = requestHeaders.get("x-forwarded-proto") ?? "http";
-    origin = host ? `${protocol}://${host}` : "http://localhost:3000";
+    origin = host ? `${protocol}://${host}` : "memokit.vercel.app";
   }
   const next = `/parametres?emailChanged=1&requestedEmail=${encodeURIComponent(parsed.data.email)}`;
   const { error } = await auth.supabase.auth.updateUser(
