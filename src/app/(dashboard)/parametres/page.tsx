@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 
 import { DataSettings, type PersonalDataStats } from "@/features/settings/data-settings";
 import { OfflineStorageSettings } from "@/features/offline/offline-storage-settings";
+import { SyncSettings } from "@/features/offline/sync-settings";
 import { PreferencesSettings } from "@/features/settings/preferences-settings";
 import { ProfileSettings, type ProfileSettingsData } from "@/features/settings/profile-settings";
 import { SecuritySettings } from "@/features/settings/security-settings";
@@ -156,6 +157,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
         <Link href="#editeur">Éditeur</Link>
         <Link href="#securite">Sécurité</Link>
         <Link href="#hors-ligne">Hors ligne</Link>
+        <Link href="#synchronisation">Synchronisation</Link>
         <Link href="#donnees">Mes données</Link>
       </nav>
 
@@ -177,6 +179,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
         emailChangePendingStep={emailChangePendingStep}
       />
       <OfflineStorageSettings ownerId={user.id} />
+      <SyncSettings ownerId={user.id} />
       <DataSettings
         stats={stats}
         categories={exportCategories.error ? [] : exportCategories.data}

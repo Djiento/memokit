@@ -1,10 +1,10 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
 
 import { hasSupabaseEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
+import { getSiteOrigin } from "@/lib/site-url";
 import {
   recoverySchema,
   signinSchema,
@@ -24,18 +24,6 @@ function fieldErrors(error: unknown) {
     return zodError.flatten().fieldErrors;
   }
   return undefined;
-}
-
-async function appOrigin() {
-  if (process.env.SITE_URL) {
-    return process.env.SITE_URL.replace(/\/$/, "");
-  }
-  const requestHeaders = await headers();
-  const forwardedProto = requestHeaders.get("x-forwarded-proto");
-  const forwardedHost = requestHeaders.get("x-forwarded-host");
-  const host = forwardedHost ?? requestHeaders.get("host");
-  if (host) return `${forwardedProto ?? "http"}://${host}`;
-  return "https://memokitdev.vercel.app";
 }
 
 function configurationError(): AuthActionState | null {
@@ -60,8 +48,14 @@ export async function signupAction(_state: AuthActionState, formData: FormData):
   const configError = configurationError();
   if (configError) return configError;
 
+  let origin: string;
+  try {
+    origin = getSiteOrigin();
+  } catch (error) {
+    return { ok: false, message: error instanceof Error ? error.message : "L’URL du site est mal configurée." };
+  }
+
   const supabase = await createClient();
-  const origin = await appOrigin();
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
@@ -120,8 +114,14 @@ export async function recoveryAction(_state: AuthActionState, formData: FormData
   const configError = configurationError();
   if (configError) return configError;
 
+  let origin: string;
+  try {
+    origin = getSiteOrigin();
+  } catch (error) {
+    return { ok: false, message: error instanceof Error ? error.message : "L’URL du site est mal configurée." };
+  }
+
   const supabase = await createClient();
-  const origin = await appOrigin();
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
     redirectTo: `${origin}/auth/callback?next=/mise-a-jour-mot-de-passe`,
   });

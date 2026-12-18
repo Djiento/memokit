@@ -1,13 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
 import { z } from "zod";
 
 import { updatePasswordSchema } from "@/features/auth/validations";
 import { preferencesForStorage, userPreferencesSchema } from "@/features/settings/preferences";
 import { hasSupabaseEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
+import { getSiteOrigin } from "@/lib/site-url";
 
 export type SettingsActionState = {
   ok?: boolean;
@@ -159,19 +159,18 @@ export async function requestEmailChangeAction(
     return { ok: false, message: "Cette adresse email est déjà associée à votre compte." };
   }
 
-  let origin = process.env.SITE_URL?.replace(/\/$/, "");
-  if (!origin) {
-    const requestHeaders = await headers();
-    const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
-    const protocol = requestHeaders.get("x-forwarded-proto") ?? "http";
-    origin = host ? `${protocol}://${host}` : "memokit.vercel.app";
+  let origin: string;
+  try {
+    origin = getSiteOrigin();
+  } catch (error) {
+    return { ok: false, message: error instanceof Error ? error.message : "L’URL du site est mal configurée." };
   }
   const next = `/parametres?emailChanged=1&requestedEmail=${encodeURIComponent(parsed.data.email)}`;
   const { error } = await auth.supabase.auth.updateUser(
     { email: parsed.data.email },
     { emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}` },
   );
-  if (error) return { ok: false, message: "Supabase n’a pas pu envoyer la demande de changement d’adresse. Réessayez." };
+  if (error) return { ok: false, message: "Le serveur n’a pas pu envoyer la demande de changement d’adresse. Réessayez." };
 
   return {
     ok: true,

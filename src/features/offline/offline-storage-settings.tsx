@@ -34,7 +34,7 @@ export function OfflineStorageSettings({ ownerId }: { ownerId: string }) {
       ]);
       setStats({
         memoCount: memos.filter((memo) => !memo.deleted_at).length,
-        pendingCount: queue.filter((operation) => operation.status !== "PROCESSING").length,
+        pendingCount: queue.length,
         usage: estimate?.usage ?? null,
         quota: estimate?.quota ?? null,
       });
@@ -84,7 +84,7 @@ export function OfflineStorageSettings({ ownerId }: { ownerId: string }) {
           <div><dt>Espace utilisé par le site</dt><dd>{stats?.usage === null || stats?.usage === undefined ? "Non communiqué" : formatBytes(stats.usage)}</dd></div>
           <div><dt>Quota estimé</dt><dd>{stats?.quota === null || stats?.quota === undefined ? "Non communiqué" : formatBytes(stats.quota)}</dd></div>
         </dl>
-        <p>Les données locales ne sont pas chiffrées automatiquement. Une déconnexion efface les données privées de cet appareil. Les modifications restent locales : la synchronisation sera ajoutée dans une phase ultérieure.</p>
+        <p>Les données locales ne sont pas chiffrées automatiquement. Une déconnexion efface les données privées de cet appareil. Les mémos et favoris en attente restent dans la file jusqu’à leur confirmation distante.</p>
         {error && <p className="settings-status settings-error" role="alert">{error}</p>}
         <button className="button button-danger" type="button" onClick={clearLocalData} disabled={clearing}>
           <Trash2 size={15} /> {clearing ? "Effacement…" : "Effacer les données locales"}

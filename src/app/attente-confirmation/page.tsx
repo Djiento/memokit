@@ -4,7 +4,7 @@ import { ArrowLeft, MailCheck } from "lucide-react";
 export default async function WaitingConfirmationPage({
   searchParams,
 }: {
-  searchParams: Promise<{ email?: string; confirmed?: string }>;
+  searchParams: Promise<{ email?: string; confirmed?: string; emailRedirectSetup?: string }>;
 }) {
   const params = await searchParams;
   return (
@@ -13,7 +13,9 @@ export default async function WaitingConfirmationPage({
       <div className="eyebrow">DERNIÈRE ÉTAPE</div>
       <h1>Confirmez votre adresse email</h1>
       <p className="auth-intro">
-        {params.confirmed === "0"
+        {params.emailRedirectSetup === "1"
+          ? "L’URL de redirection des emails est mal configurée sur le serveur. Vérifiez NEXT_PUBLIC_SITE_URL et les URLs autorisées dans Supabase Auth."
+          : params.confirmed === "0"
           ? "Votre adresse doit être confirmée avant de vous connecter."
           : "Un email de confirmation a été envoyé."}
       </p>

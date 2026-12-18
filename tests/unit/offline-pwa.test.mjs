@@ -133,7 +133,7 @@ test("service worker never intercepts private API or mutation requests and falls
 
   const deletedCaches = [];
   const activationCaches = {
-    keys: async () => ["memokit-static-v5", "memokit-static-v6", "unrelated"],
+    keys: async () => ["memokit-static-v5", "memokit-static-v6", "memokit-static-v7", "unrelated"],
     delete: async (key) => deletedCaches.push(key),
   };
   let activation;
@@ -152,12 +152,12 @@ test("service worker never intercepts private API or mutation requests and falls
   };
   vm.runInNewContext(readFileSync(path.join(root, "public/sw.js"), "utf8"), activationContext);
   await activation({ waitUntil: (promise) => promise });
-  assert.deepEqual(deletedCaches, ["memokit-static-v5"]);
+  assert.deepEqual(deletedCaches, ["memokit-static-v5", "memokit-static-v6"]);
   assert.equal(puts.length, 2);
 });
 
 test("offline storage does not define or persist Supabase authentication tokens", () => {
   const source = readFileSync(path.join(root, "public/pwa/offline-store.js"), "utf8");
-  assert.match(source, /const STORE_NAMES = \["memos", "options", "resources", "attachments", "queue", "preferences"\]/);
+  assert.match(source, /const STORE_NAMES = \["memos", "options", "resources", "attachments", "queue", "preferences", "conflicts", "syncState"\]/);
   assert.doesNotMatch(source, /access_token|refresh_token|service_role/i);
 });

@@ -14,6 +14,7 @@
 .pwa-install-help>[role=status]{top:100%;margin-top:57px}
 .offline-status-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 34px;border-bottom:1px solid var(--line);background:var(--surface-soft);color:var(--muted);font-size:11px}
 .offline-status-banner>div{display:flex;min-width:0;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.offline-status-actions{flex:0 0 auto;justify-content:flex-end}
 .offline-status-banner strong{color:var(--green);font-size:11px}
 .offline-status-banner.is-offline{border-color:#f0d99c;background:#fff8e6}
 .offline-status-banner.is-offline strong{color:#ad7918}
@@ -21,5 +22,5 @@
 .dark .offline-status-banner.is-offline strong{color:#edc262}
 .offline-status-error{color:#a33d4b}
 .dark .offline-status-error{color:#f0a3ab}
-@media(max-width:760px){.offline-status-banner{align-items:flex-start;flex-direction:column;padding:8px 16px}.topbar-actions .pwa-install-help{display:none}}
+@media(max-width:760px){.offline-status-banner{align-items:flex-start;flex-direction:column;padding:8px 16px}.offline-status-actions{justify-content:flex-start}.topbar-actions .pwa-install-help{display:none}}
 @media(max-width:520px){.marketing-header .pwa-install-help>summary{max-width:95px;overflow:hidden;padding:7px 8px;white-space:nowrap}.offline-status-banner>div{gap:4px 8px}}

@@ -1126,6 +1126,44 @@ export type Database = {
         Args: { p_collection_id: string }
         Returns: boolean
       }
+      sync_ack: {
+        Args: { p_cursor: number; p_device_id: string }
+        Returns: Json
+      }
+      sync_list_conflicts: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      sync_list_devices: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      sync_pull: {
+        Args: { p_device_id: string; p_limit?: number }
+        Returns: Json
+      }
+      sync_push: {
+        Args: { p_device_id: string; p_operations: Json }
+        Returns: Json
+      }
+      sync_register_device: {
+        Args: { p_device_id: string; p_name: string }
+        Returns: Json
+      }
+      sync_resolve_conflict: {
+        Args: {
+          p_choice: string
+          p_conflict_id: string
+          p_device_id: string
+          p_local_payload: Json
+          p_operation_id: string
+        }
+        Returns: Json
+      }
+      sync_revoke_device: {
+        Args: { p_device_id: string }
+        Returns: Json
+      }
     }
     Enums: {
       admin_role_type: "SUPER_ADMIN" | "ADMIN" | "MODERATOR"

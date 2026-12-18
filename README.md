@@ -26,10 +26,10 @@ Copiez `.env.example` vers `.env.local` et vérifiez les valeurs du projet Supab
 ```dotenv
 SUPABASE_URL=https://<project-ref>.supabase.co
 SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
-SITE_URL=https:
+NEXT_PUBLIC_SITE_URL=https://memokit.vercel.app
 ```
 
-L’URL et la clé publishable sont publiques par conception et servent au client Supabase; elles ne remplacent pas les contrôles RLS. Ne placez jamais une clé `service_role` ou une clé secrète dans une variable `*`. `SITE_URL` doit correspondre à l’origine déclarée dans Supabase Auth pour les redirections.
+L’URL et la clé publishable sont publiques par conception et servent au client Supabase; elles ne remplacent pas les contrôles RLS. Ne placez jamais une clé `service_role` ou une clé secrète dans une variable `*`. `NEXT_PUBLIC_SITE_URL` définit l’origine des liens email et doit correspondre aux URL autorisées dans Supabase Auth. En développement local, utilisez `http://localhost:3000`; `SITE_URL` reste pris en charge comme alias serveur de compatibilité.
 
 ## Architecture
 
@@ -69,7 +69,7 @@ La confirmation email est requise avant d’accéder aux routes privées. Pour G
 
 ## État du schéma
 
-Le socle SQL existant contient les tables applicatives, des politiques RLS, le stockage privé des pièces jointes et les données initiales officielles. La migration additive Phase 09 ajoute l’historique de consultation et les fonctions de recherche; elle n’est pas appliquée au projet Supabase distant.
+Le socle SQL contient les tables applicatives, des politiques RLS, le stockage privé des pièces jointes et les données initiales officielles. Les migrations locales jusqu’à la Phase 12 ont été confirmées dans l’historique du projet Supabase MemoKit (`ufabmbnmsmxhmkqixplz`). La migration Phase 14 de synchronisation reste à appliquer manuellement par le propriétaire du projet; elle n’est jamais déployée automatiquement par l’application.
 
 ## Authentification
 

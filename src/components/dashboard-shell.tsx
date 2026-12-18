@@ -11,6 +11,7 @@ import type { ReactNode } from "react";
 
 import { ThemeToggle } from "@/components/theme-toggle";
 import { OfflineStatus, PwaInstallButton } from "@/features/offline/pwa-controls";
+import { SyncCoordinator } from "@/features/offline/sync-coordinator";
 import { cn } from "@/lib/utils";
 import { signoutAction } from "@/app/actions/auth";
 
@@ -29,12 +30,21 @@ const navItems = [
   { href: "/tags", label: "Tags", icon: Tags },
 ];
 
-export function DashboardShell({ children, displayName = "Développeur" }: { children: ReactNode; displayName?: string }) {
+export function DashboardShell({
+  children,
+  displayName = "Développeur",
+  ownerId,
+}: {
+  children: ReactNode;
+  displayName?: string;
+  ownerId: string | null;
+}) {
   const pathname = usePathname();
   const initials = displayName.trim().slice(0, 1).toUpperCase() || "D";
 
   return (
     <div className="dashboard-frame">
+      {ownerId && <SyncCoordinator ownerId={ownerId} />}
       <aside className="sidebar">
         <Link className="brand sidebar-brand" href="/dashboard">
           <Image src="/logo.png" alt="MemoKit" width={1672} height={941} className="brand-logo" priority />

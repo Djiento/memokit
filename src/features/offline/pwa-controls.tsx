@@ -84,6 +84,7 @@ export function OfflineStatus() {
   const [online, setOnline] = useState(true);
   const [localMemoCount, setLocalMemoCount] = useState<number | null>(null);
   const [pendingCount, setPendingCount] = useState<number | null>(null);
+  const [syncState, setSyncState] = useState<Record<string, unknown>>({ status: "pending" });
   const [storageError, setStorageError] = useState("");
   const [updateReady, setUpdateReady] = useState<ServiceWorker | null>(null);
   const [updating, setUpdating] = useState(false);
@@ -100,9 +101,14 @@ export function OfflineStatus() {
       return;
     }
     try {
-      const [memos, queue] = await Promise.all([store.getMemos(ownerId), store.getQueue(ownerId)]);
+      const [memos, queue, state] = await Promise.all([
+        store.getMemos(ownerId),
+        store.getQueue(ownerId),
+        store.getSyncState(ownerId),
+      ]);
       setLocalMemoCount(memos.filter((memo) => !memo.deleted_at).length);
-      setPendingCount(queue.filter((operation) => operation.status === "PENDING" || operation.status === "FAILED" || operation.status === "CONFLICT").length);
+      setPendingCount(queue.length);
+      if (state) setSyncState(state);
       setStorageError("");
     } catch (error) {
       setStorageError(error instanceof Error ? error.message : "Le stockage local est indisponible.");
@@ -128,12 +134,17 @@ export function OfflineStatus() {
       const detail = (event as CustomEvent<{ message?: string }>).detail;
       setStorageError(detail?.message || "Les données n’ont pas pu être enregistrées localement.");
     };
+    const showSyncStatus = (event: Event) => {
+      const detail = (event as CustomEvent<Record<string, unknown>>).detail;
+      if (detail) setSyncState(detail);
+    };
     updateConnection();
     const countRefreshTimer = window.setTimeout(() => void refreshCounts(), 0);
     window.addEventListener("online", updateConnection);
     window.addEventListener("offline", updateConnection);
     window.addEventListener("memokit-offline-changed", refreshCounts);
     window.addEventListener("memokit-offline-error", showStorageError);
+    window.addEventListener("memokit-sync-status", showSyncStatus);
 
     let active = true;
     let controllerChangeHandler: (() => void) | null = null;
@@ -172,6 +183,7 @@ export function OfflineStatus() {
       window.removeEventListener("offline", updateConnection);
       window.removeEventListener("memokit-offline-changed", refreshCounts);
       window.removeEventListener("memokit-offline-error", showStorageError);
+      window.removeEventListener("memokit-sync-status", showSyncStatus);
     };
   }, [refreshCounts]);
 
@@ -181,24 +193,52 @@ export function OfflineStatus() {
     setUpdating(true);
     updateReady.postMessage({ type: "APPLY_UPDATE" });
   };
+  const requestSync = () => window.dispatchEvent(new Event("memokit-sync-request"));
+  const conflictCount = typeof syncState.conflictCount === "number" ? syncState.conflictCount : 0;
+  const syncLabel = !online
+    ? "Hors ligne"
+    : syncState.status === "syncing"
+      ? "Synchronisation en cours"
+      : syncState.status === "revoked"
+        ? "Appareil révoqué"
+        : syncState.status === "error"
+          ? "Échec de synchronisation"
+          : conflictCount > 0
+            ? "Conflits à résoudre"
+            : syncState.status === "synced"
+              ? "Synchronisé"
+              : "Opérations en attente";
 
   return (
     <div className={`offline-status-banner${online ? "" : " is-offline"}`} role="status" aria-live="polite">
       <div>
-        <strong>{online ? "En ligne" : "Hors ligne"}</strong>
+        <strong>{syncLabel}</strong>
         <span>
           {localMemoCount === null
             ? "Vérification du stockage local…"
             : `${localMemoCount} mémo(s) disponibles hors ligne`}
           {pendingCount !== null && ` · ${pendingCount} modification(s) en attente`}
+          {conflictCount > 0 && ` · ${conflictCount} conflit(s)`}
+          {typeof syncState.lastSyncedAt === "string" && ` · Dernière synchro ${new Date(syncState.lastSyncedAt).toLocaleString("fr-FR")}`}
         </span>
         {storageError && <span className="offline-status-error">{storageError}</span>}
+        {typeof syncState.error === "string" && <span className="offline-status-error">{syncState.error}</span>}
       </div>
-      {updateReady && (
-        <button className="button button-secondary button-small" type="button" onClick={applyUpdate} disabled={updating}>
-          {updating ? "Mise à jour…" : "Recharger pour mettre à jour"}
+      <div className="offline-status-actions">
+        <button
+          className="button button-secondary button-small"
+          type="button"
+          onClick={requestSync}
+          disabled={!online || syncState.status === "syncing" || syncState.status === "revoked"}
+        >
+          Synchroniser maintenant
         </button>
-      )}
+        {updateReady && (
+          <button className="button button-secondary button-small" type="button" onClick={applyUpdate} disabled={updating}>
+            {updating ? "Mise à jour…" : "Recharger pour mettre à jour"}
+          </button>
+        )}
+      </div>
     </div>
   );
 }

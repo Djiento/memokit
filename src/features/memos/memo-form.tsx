@@ -177,13 +177,7 @@ export function MemoForm({
         tags,
         isFavorite: previous?.isFavorite === true,
       };
-      const associationsChanged = Boolean(previous && (
-        previous.technology_id !== localMemo.technology_id ||
-        previous.collection_id !== localMemo.collection_id ||
-        JSON.stringify(((previous.tags as MemoOptions["tags"] | undefined) ?? []).map((tag) => tag.name).sort()) !==
-          JSON.stringify(tags.map((tag) => tag.name).sort())
-      ));
-      await store.saveMemo(ownerId, localMemo, memoId ? "UPDATE" : "CREATE", associationsChanged);
+      await store.saveMemo(ownerId, localMemo, memoId ? "UPDATE" : "CREATE");
       if (navigator.onLine) {
         router.push(`/memos/${localMemo.id}`);
       } else {

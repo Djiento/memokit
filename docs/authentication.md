@@ -37,7 +37,7 @@ Configure the MemoKit project (`ufabmbnmsmxhmkqixplz`) explicitly:
    - enable email confirmation.
 2. **Authentication → URL Configuration**
    - add the local URL: `http://localhost:3000/**`;
-   - set the production Site URL to the final Vercel domain;
+   - set the production Site URL to `https://memokit.vercel.app`;
    - add approved Vercel redirect URLs for preview deployments if needed;
    - allow `/auth/callback/**` from the approved application origins.
 3. **Authentication → Email Templates**
@@ -55,10 +55,12 @@ Add only these variables to Vercel:
 ```dotenv
 SUPABASE_URL=https://ufabmbnmsmxhmkqixplz.supabase.co
 SUPABASE_PUBLISHABLE_KEY=<publishable-key>
-SITE_URL=https://<domain>
+NEXT_PUBLIC_SITE_URL=https://memokit.vercel.app
 ```
 
-Production callback URLs must match the exact Vercel domain. Add preview callback domains explicitly if preview authentication is required.
+`NEXT_PUBLIC_SITE_URL` is used for signup confirmation, password recovery, email changes and resend links. If it is absent in production, the server falls back to `https://memokit.vercel.app`; it rejects localhost or non-HTTPS production values. Preview deployments use `VERCEL_URL` when no URL is configured. `SITE_URL` is accepted as a legacy server-side alias, but should not be set to localhost in production.
+
+The application code does not change Supabase Dashboard settings. The project owner must set Site URL and allow the exact callback/preview URLs in **Authentication → URL Configuration**. Confirm that email templates preserve the `/auth/callback` PKCE flow. Never paste secrets into `NEXT_PUBLIC_*`.
 
 ## Profile and preferences
 

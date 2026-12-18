@@ -32,4 +32,4 @@ Archives are built in memory in a single request, not streamed. An export that e
 
 ## Migration status
 
-The additive migration `20261218120000_phase12_data_restore.sql` defines the transactional restore function. It is local and has not been applied to Supabase Cloud. It requires review and the user's explicit authorization before any remote application.
+The additive migration `20261218120000_phase12_data_restore.sql` defines the transactional restore function and is present in the confirmed remote migration history through Phase 12. The Phase 14 migration is separate and remains unapplied; see [Phase 14 synchronization](./phase14-sync.md).

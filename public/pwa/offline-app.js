@@ -36,6 +36,15 @@
       });
   }
 
+  function resumeOnline() {
+    setConnection();
+    fetch(`${location.pathname}${location.search}`, { method: "HEAD", cache: "no-store" })
+      .then((response) => {
+        if (response.ok) location.reload();
+      })
+      .catch(() => setConnection());
+  }
+
   function message(text, isError = false) {
     content.innerHTML = `<section class="${isError ? "offline-error" : "empty-state"}">${escapeHtml(text)}</section>`;
   }
@@ -233,13 +242,8 @@
         tags: memoTags,
         isFavorite: Boolean(editMemo?.isFavorite),
       };
-      const associationsChanged = Boolean(editMemo && (
-        editMemo.technology_id !== memo.technology_id ||
-        editMemo.collection_id !== memo.collection_id ||
-        JSON.stringify((editMemo.tags || []).map((tag) => tag.name).sort()) !== JSON.stringify(memoTags.map((tag) => tag.name).sort())
-      ));
       try {
-        await store.saveMemo(ownerId, memo, operation, associationsChanged);
+        await store.saveMemo(ownerId, memo, operation);
         location.assign(buildMemoUrl(memo));
       } catch (saveError) {
         errorBox.textContent = saveError instanceof Error ? saveError.message : "Échec de l’enregistrement local. Aucun changement n’a été confirmé.";
@@ -387,7 +391,7 @@
       message(error instanceof Error ? error.message : "Impossible d’effacer toutes les données locales.", true);
     }
   });
-  window.addEventListener("online", setConnection);
+  window.addEventListener("online", resumeOnline);
   window.addEventListener("offline", setConnection);
   start();
 })();
