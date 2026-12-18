@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { getAuthenticatedMemoContext } from "@/features/memos/server";
-import { memoSchema, type MemoFormState } from "@/features/memos/validation";
+import { memoSchema, normalizeMemoTags, type MemoFormState } from "@/features/memos/validation";
 
 function getFieldErrors(error: { flatten: () => { fieldErrors: Record<string, string[]> } }) {
   return error.flatten().fieldErrors;
@@ -99,24 +99,7 @@ async function validateAssociations(
 }
 
 function normalizeTags(input: string) {
-  const names = [...new Set(input.split(",").map((name) => name.trim()).filter(Boolean))];
-  if (names.some((name) => name.length > 50)) {
-    return { error: "Chaque tag doit contenir au maximum 50 caractères." as const };
-  }
-  const tags = names.map((name) => ({
-    name,
-    slug: name
-      .normalize("NFKD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, ""),
-  }));
-  const uniqueTags = [...new Map(tags.map((tag) => [tag.slug, tag])).values()];
-  if (uniqueTags.some((tag) => !tag.slug)) {
-    return { error: "Un tag doit contenir au moins une lettre ou un chiffre." as const };
-  }
-  return { tags: uniqueTags };
+  return normalizeMemoTags(input);
 }
 
 async function replaceMemoTags(

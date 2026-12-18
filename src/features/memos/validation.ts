@@ -23,6 +23,29 @@ export const memoSchema = z.object({
   tags: z.string().max(1000).optional().default(""),
 });
 
+export function normalizeMemoTags(input: string):
+  | { error: string }
+  | { tags: Array<{ name: string; slug: string }> } {
+  const names = [...new Set(input.split(",").map((name) => name.trim()).filter(Boolean))];
+  if (names.some((name) => name.length > 50)) {
+    return { error: "Chaque tag doit contenir au maximum 50 caractères." };
+  }
+  const normalized = names.map((name) => ({
+    name,
+    slug: name
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, ""),
+  }));
+  const tags = [...new Map(normalized.map((tag) => [tag.slug, tag])).values()];
+  if (tags.some((tag) => !tag.slug)) {
+    return { error: "Un tag doit contenir au moins une lettre ou un chiffre." };
+  }
+  return { tags };
+}
+
 export type MemoFormValues = z.input<typeof memoSchema>;
 export type MemoFormState = {
   errors?: Record<string, string[]>;

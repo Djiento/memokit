@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/server";
+import { isRetryableSupabaseAuthError } from "@/lib/supabase/auth-errors";
 import { getEffectivePage } from "@/features/memos/pagination-utils";
 import type { Memo, MemoCard, MemoFilters, MemoOptions } from "@/features/memos/types";
 
@@ -9,6 +10,9 @@ export { parseMemoFilters } from "@/features/memos/filters";
 export async function getAuthenticatedMemoContext() {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getUser();
+  if (isRetryableSupabaseAuthError(error)) {
+    throw new Error("La session MemoKit est temporairement inaccessible. Vos données locales restent disponibles hors ligne.");
+  }
   if (error || !data.user?.email_confirmed_at) redirect("/connexion");
   return { supabase, user: data.user };
 }

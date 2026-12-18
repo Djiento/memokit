@@ -101,6 +101,12 @@ export default async function DashboardPage() {
     { label: "Favoris", value: favoriteResult.count ?? 0, icon: Heart, tone: "rose" },
     { label: "Tags", value: tagResult.count ?? 0, icon: Tags, tone: "green" },
   ];
+  const summaryStats = stats.filter(({ label }) =>
+    ["Mémos actifs", "Favoris", "Tags"].includes(label),
+  );
+  const detailedStats = stats.filter(({ label }) =>
+    !["Mémos actifs", "Favoris", "Tags"].includes(label),
+  );
 
   return (
     <div className="page-stack">
@@ -108,9 +114,18 @@ export default async function DashboardPage() {
         <div><div className="eyebrow">VOTRE ESPACE PERSONNEL</div><h1>Bonjour, {displayName} <span className="wave">✳</span></h1><p>Retrouvez vos connaissances techniques au même endroit.</p></div>
         <Link className="button button-primary" href="/memos/nouveau"><Plus size={17} /> Nouveau mémo</Link>
       </div>
-      <div className="stats-grid">
+      <div className="stats-grid dashboard-desktop-stats">
         {stats.map(({ label, value, icon: Icon, tone }) => <article className="stat-card" key={label}><div className={`stat-icon ${tone}`}><Icon size={18} /></div><div className="stat-value">{value}</div><div className="stat-label">{label}</div><div className="stat-note">Données de votre compte</div></article>)}
       </div>
+      <div className="dashboard-mobile-stats" aria-label="Indicateurs essentiels">
+        {summaryStats.map(({ label, value, icon: Icon, tone }) => <article className="stat-card" key={label}><div className={`stat-icon ${tone}`}><Icon size={18} /></div><div className="stat-value">{value}</div><div className="stat-label">{label}</div></article>)}
+      </div>
+      <details className="dashboard-mobile-more-stats">
+        <summary>Afficher les statistiques par type</summary>
+        <div className="stats-grid">
+          {detailedStats.map(({ label, value, icon: Icon, tone }) => <article className="stat-card" key={label}><div className={`stat-icon ${tone}`}><Icon size={18} /></div><div className="stat-value">{value}</div><div className="stat-label">{label}</div><div className="stat-note">Données de votre compte</div></article>)}
+        </div>
+      </details>
       <div className="dashboard-grid">
         <section className="panel recent-panel">
           <div className="section-heading"><div><h2>Récemment consultés</h2><p>Reprenez les derniers mémos ouverts.</p></div><Link className="text-link" href="/recents">Historique complet <ArrowRight size={14} /></Link></div>
@@ -133,7 +148,15 @@ export default async function DashboardPage() {
           <Link className="shortcut-row" href="/memos"><span className="shortcut-icon blue"><Search size={17} /></span><span className="shortcut-text"><strong>Recherche avancée</strong><small>Filtrer votre bibliothèque</small></span><ArrowRight size={15} className="shortcut-arrow" /></Link>
           <Link className="shortcut-row" href="/favoris"><span className="shortcut-icon amber"><Heart size={17} /></span><span className="shortcut-text"><strong>Favoris</strong><small>{favoriteResult.count ?? 0} mémo{favoriteResult.count === 1 ? "" : "s"}</small></span><ArrowRight size={15} className="shortcut-arrow" /></Link>
           <Link className="shortcut-row" href="/tags"><span className="shortcut-icon green"><Tags size={17} /></span><span className="shortcut-text"><strong>Gestion des tags</strong><small>{tagResult.count ?? 0} tag{tagResult.count === 1 ? "" : "s"}</small></span><ArrowRight size={15} className="shortcut-arrow" /></Link>
-          {memoTypes.map(({ value, label, icon: Icon, tone }) => <Link className="shortcut-row" href={`/memos?type=${value}`} key={value}><span className={`shortcut-icon ${tone}`}><Icon size={17} /></span><span className="shortcut-text"><strong>{label}</strong><small>Voir vos mémos</small></span><ArrowRight size={15} className="shortcut-arrow" /></Link>)}
+          <div className="dashboard-desktop-type-links">
+            {memoTypes.map(({ value, label, icon: Icon, tone }) => <Link className="shortcut-row" href={`/memos?type=${value}`} key={value}><span className={`shortcut-icon ${tone}`}><Icon size={17} /></span><span className="shortcut-text"><strong>{label}</strong><small>Voir vos mémos</small></span><ArrowRight size={15} className="shortcut-arrow" /></Link>)}
+          </div>
+          <details className="dashboard-mobile-type-links">
+            <summary>Parcourir par type de mémo</summary>
+            <div className="shortcut-list">
+              {memoTypes.map(({ value, label, icon: Icon, tone }) => <Link className="shortcut-row" href={`/memos?type=${value}`} key={value}><span className={`shortcut-icon ${tone}`}><Icon size={17} /></span><span className="shortcut-text"><strong>{label}</strong><small>Voir vos mémos</small></span><ArrowRight size={15} className="shortcut-arrow" /></Link>)}
+            </div>
+          </details>
         </div><div className="quick-footer"><span>Votre savoir, bien organisé.</span><span className="footer-sparkle">✳</span></div></section>
       </div>
       <section className="panel resource-shortcuts">

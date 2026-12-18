@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "memokit-static-";
-const CACHE_NAME = `${CACHE_PREFIX}v7`;
+const CACHE_NAME = `${CACHE_PREFIX}v8`;
 const PRECACHE_URLS = [
   "/pwa/offline.html",
   "/pwa/offline.css",
@@ -34,6 +34,8 @@ self.addEventListener("activate", (event) => {
 function isAllowedStaticAsset(url) {
   return url.pathname.startsWith("/_next/static/") ||
     url.pathname.startsWith("/pwa/") ||
+    url.pathname === "/logo.png" ||
+    url.pathname === "/icon.png" ||
     url.pathname === "/manifest.webmanifest";
 }
 

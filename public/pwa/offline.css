@@ -17,6 +17,10 @@ button{cursor:pointer}
 .offline-main{width:min(100% - 32px,960px);margin:24px auto 60px}
 .offline-notice{display:flex;flex-direction:column;gap:2px;margin-bottom:20px;padding:12px 14px;border:1px solid #dfe2ff;border-radius:9px;background:var(--surface-soft);font-size:13px}
 .offline-notice span{color:var(--muted);font-size:12px}
+.offline-session-notice{margin:0 0 16px;padding:12px 14px;border:1px solid #ead7a4;border-radius:8px;background:#fff9e9;color:#725c24;font-size:13px}
+.offline-sync-status{margin:0 0 16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font-size:12px;line-height:1.55}
+.offline-sync-status:empty{display:none}
+.offline-save-state{margin:0!important;color:#5963b2!important;font-size:12px!important;font-weight:600;line-height:1.5}
 .offline-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:12px 0 18px}
 .offline-heading h1{margin:3px 0;font-size:clamp(23px,4vw,30px);letter-spacing:-.7px}
 .offline-heading p{margin:0;color:var(--muted);font-size:13px}

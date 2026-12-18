@@ -2,6 +2,7 @@
   const content = document.getElementById("offline-content");
   const connection = document.getElementById("connection-state");
   const clearButton = document.getElementById("clear-local-data");
+  const syncStatus = document.getElementById("offline-sync-status");
   const labels = {
     COMMAND: "Commande",
     CODE: "Code",
@@ -38,9 +39,16 @@
 
   function resumeOnline() {
     setConnection();
-    fetch(`${location.pathname}${location.search}`, { method: "HEAD", cache: "no-store" })
+    const currentUrl = new URL(location.href);
+    const requestedPath = currentUrl.searchParams.get("path");
+    const target = requestedPath && requestedPath.startsWith("/") && !requestedPath.startsWith("//")
+      ? new URL(requestedPath, location.origin)
+      : currentUrl.pathname === "/pwa/offline.html"
+        ? new URL("/dashboard", location.origin)
+        : new URL(`${location.pathname}${location.search}`, location.origin);
+    fetch(target.href, { method: "HEAD", cache: "no-store" })
       .then((response) => {
-        if (response.ok) location.reload();
+        if (response.ok) location.assign(target.href);
       })
       .catch(() => setConnection());
   }
@@ -51,6 +59,26 @@
 
   function optionsByKind(options, kind) {
     return options.filter((option) => option.kind === kind);
+  }
+
+  function memoSyncLabel(memo) {
+    if (memo.localStatus === "CONFLICT") return "Conflit à résoudre lorsque la connexion revient.";
+    if (memo.localStatus === "FAILED") return "Échec de synchronisation. Votre version locale est conservée.";
+    if (memo.localStatus === "PENDING") return "Enregistré sur cet appareil, en attente de synchronisation.";
+    if (Number.isInteger(memo.serverRevision)) return `Synchronisé avec votre compte · révision ${memo.serverRevision}.`;
+    return "Copie locale disponible · synchronisation non confirmée.";
+  }
+
+  async function refreshSyncStatus(store, ownerId) {
+    const queue = await store.getQueue(ownerId);
+    const pending = queue.filter((operation) => ["PENDING", "PROCESSING"].includes(operation.status)).length;
+    const failed = queue.filter((operation) => operation.status === "FAILED").length;
+    const conflicts = queue.filter((operation) => operation.status === "CONFLICT").length;
+    const messages = [];
+    if (pending) messages.push(`${pending} modification(s) en attente d’envoi.`);
+    if (failed) messages.push(`${failed} opération(s) en échec; votre copie locale est conservée.`);
+    if (conflicts) messages.push(`${conflicts} conflit(s) à résoudre lorsque la connexion revient.`);
+    syncStatus.textContent = messages.join(" ") || "Aucune opération en attente de synchronisation.";
   }
 
   function buildMemoUrl(memo) {
@@ -86,6 +114,7 @@
       <article class="offline-memo-card">
         <span class="offline-card-meta">${escapeHtml(labels[memo.memo_type] || memo.memo_type)} · ${escapeHtml(memo.category?.name || "Sans catégorie")} · ${escapeHtml(memo.technology?.name || "Technologie")}</span>
         <h2><a href="${buildMemoUrl(memo)}">${escapeHtml(memo.title)}</a></h2>
+        <p class="offline-save-state" role="status">${escapeHtml(memoSyncLabel(memo))}</p>
         ${memo.description ? `<p>${escapeHtml(memo.description)}</p>` : ""}
         ${memo.tags?.length ? `<div class="offline-card-meta">${memo.tags.map((tag) => `<span class="offline-tag">${escapeHtml(tag.name)}</span>`).join("")}</div>` : ""}
         <div class="offline-card-actions">
@@ -191,20 +220,27 @@
       const selectedTechnology = technologies.find((item) => item.id === fields.get("technologyId"));
       const selectedCollection = collections.find((item) => item.id === fields.get("collectionId"));
       const validTypes = Object.keys(labels);
+      const validUuid = (value) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value || "");
+      const codeLanguage = String(fields.get("codeLanguage") || "").trim();
+      const tagsInput = String(fields.get("tags") || "");
       let error = "";
       if (!title || title.length > 200) error = "Le titre est obligatoire et limité à 200 caractères.";
       else if (description.length > 2000) error = "La description est limitée à 2 000 caractères.";
-      else if (!contentValue.trim()) error = "Le contenu est obligatoire.";
+      else if (!contentValue) error = "Le contenu est obligatoire.";
       else if (!validTypes.includes(type)) error = "Le type de mémo est invalide.";
-      else if (!selectedCategory || !selectedTechnology || selectedTechnology.category_id !== selectedCategory.id) error = "Choisissez une catégorie et une technologie disponibles hors ligne.";
-      else if (fields.get("collectionId") && (!selectedCollection || selectedCollection.technology_id !== selectedTechnology.id)) error = "La collection ne correspond pas à la technologie.";
-      else if (String(fields.get("codeLanguage") || "").length > 80) error = "Le langage ou environnement est limité à 80 caractères.";
+      else if (!selectedCategory || !selectedTechnology || !validUuid(selectedCategory.id) || !validUuid(selectedTechnology.id) || selectedTechnology.category_id !== selectedCategory.id) error = "Choisissez une catégorie et une technologie disponibles hors ligne.";
+      else if (fields.get("collectionId") && (!selectedCollection || !validUuid(selectedCollection.id) || selectedCollection.technology_id !== selectedTechnology.id)) error = "La collection ne correspond pas à la technologie.";
+      else if (codeLanguage.length > 80) error = "Le langage ou environnement est limité à 80 caractères.";
+      else if (tagsInput.length > 1000) error = "Les tags sont limités à 1 000 caractères.";
 
-      const tagNames = [...new Set(String(fields.get("tags") || "").split(",").map((name) => name.trim()).filter(Boolean))];
+      const tagNames = [...new Set(tagsInput.split(",").map((name) => name.trim()).filter(Boolean))];
       if (!error && tagNames.some((name) => name.length > 50)) error = "Chaque tag doit contenir au maximum 50 caractères.";
-      const memoTags = tagNames.map((name) => {
+      const normalizedTags = tagNames.map((name) => {
         const slug = name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-        const match = tags.find((tag) => tag.name.toLocaleLowerCase("fr") === name.toLocaleLowerCase("fr"));
+        return { name, slug };
+      });
+      const memoTags = [...new Map(normalizedTags.map((tag) => [tag.slug, tag])).values()].map(({ name, slug }) => {
+        const match = tags.find((tag) => tag.slug === slug);
         return { id: match?.id || crypto.randomUUID(), name, slug, color: match?.color || null };
       });
       if (!error && memoTags.some((tag) => !tag.slug)) error = "Chaque tag doit contenir au moins une lettre ou un chiffre.";
@@ -227,7 +263,7 @@
         description: description || null,
         memo_type: type,
         content: contentValue,
-        code_language: String(fields.get("codeLanguage") || "").trim() || null,
+        code_language: codeLanguage || null,
         technology_id: selectedTechnology.id,
         collection_id: selectedCollection?.id || null,
         visibility,
@@ -262,6 +298,7 @@
       <div class="offline-heading"><div><h1>${escapeHtml(memo.title)}</h1><p>${escapeHtml(labels[memo.memo_type] || memo.memo_type)} · ${escapeHtml(memo.category?.name || "Catégorie indisponible")} · ${escapeHtml(memo.technology?.name || "Technologie indisponible")}</p></div><a class="button" href="/memos">Tous les mémos</a></div>
       <article class="offline-card">
         ${memo.description ? `<p>${escapeHtml(memo.description)}</p>` : ""}
+        <p class="offline-save-state" role="status">${escapeHtml(memoSyncLabel(memo))}</p>
         <div class="offline-card-meta">${(memo.tags || []).map((tag) => `<span class="offline-tag">${escapeHtml(tag.name)}</span>`).join("")}</div>
         <div class="offline-card-actions">
           <a class="button" href="/memos/${encodeURIComponent(memo.id)}/modifier">Modifier hors ligne</a>
@@ -342,8 +379,9 @@
       store.getOptions(ownerId),
       store.getResources(ownerId),
     ]);
+    await refreshSyncStatus(store, ownerId);
     const url = new URL(location.href);
-    const path = url.pathname;
+    const path = url.searchParams.get("path") || url.pathname;
     const params = url.searchParams;
     if (path === "/memos/nouveau") return renderMemoForm(store, ownerId, options, null);
     const edit = path.match(/^\/memos\/([0-9a-f-]{36})\/modifier$/i);
@@ -365,6 +403,15 @@
 
   async function start() {
     setConnection();
+    const sessionNotice = document.getElementById("offline-session-notice");
+    const sessionState = new URL(location.href).searchParams.get("session");
+    if (sessionState === "expired" && sessionNotice) {
+      sessionNotice.textContent = "Votre session Supabase doit être renouvelée. Le mémo est conservé localement; reconnectez-vous pour le synchroniser.";
+      sessionNotice.hidden = false;
+    } else if (sessionState === "unavailable" && sessionNotice) {
+      sessionNotice.textContent = "Supabase est temporairement inaccessible. Le mémo est conservé localement et sera synchronisé après reconnexion.";
+      sessionNotice.hidden = false;
+    }
     const store = window.MemoKitOfflineStore;
     if (!store) return message("Le stockage local ne peut pas être initialisé.", true);
     const ownerId = store.activeAccountId();
@@ -386,6 +433,7 @@
     try {
       await window.MemoKitOfflineStore.clearAll();
       clearButton.hidden = true;
+      syncStatus.textContent = "Les données locales et les opérations en attente ont été effacées.";
       message("Les données privées locales ont été effacées. Les données Supabase restent intactes.");
     } catch (error) {
       message(error instanceof Error ? error.message : "Impossible d’effacer toutes les données locales.", true);

@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { getSupabaseEnv, hasSupabaseEnv } from "@/lib/env";
+import { isRetryableSupabaseAuthError } from "@/lib/supabase/auth-errors";
 import type { Database } from "@/types/database.types";
 
 export async function updateSession(request: NextRequest) {
@@ -42,6 +43,7 @@ export async function updateSession(request: NextRequest) {
   if (isPrivate) {
     const { data: userData, error } = await supabase.auth.getUser();
     const user = userData.user;
+    if (isRetryableSupabaseAuthError(error)) return response;
     if (error || !user || !user.email_confirmed_at) {
       const loginUrl = new URL("/connexion", request.url);
       if (user && !user.email_confirmed_at) {

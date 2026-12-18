@@ -21,8 +21,10 @@
     <main class="offline-main">
       <div class="offline-notice">
         <strong>Mode hors ligne</strong>
-        <span>Vos changements restent sur cet appareil. Ils ne sont pas synchronisés avec Supabase.</span>
+        <span>Ce mode utilise uniquement les données locales associées au compte MemoKit déjà authentifié sur cet appareil. Les changements restent sur cet appareil jusqu’à leur synchronisation.</span>
       </div>
+      <div id="offline-session-notice" class="offline-session-notice" role="status" hidden></div>
+      <div id="offline-sync-status" class="offline-sync-status" role="status" aria-live="polite"></div>
       <div id="offline-content" aria-live="polite">
         <p>Chargement des données locales…</p>
       </div>

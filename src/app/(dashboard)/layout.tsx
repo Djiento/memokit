@@ -19,5 +19,11 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     if (profile?.display_name) displayName = profile.display_name;
   }
 
-  return <DashboardShell displayName={displayName} ownerId={ownerId}>{children}</DashboardShell>;
+  return <DashboardShell
+    displayName={displayName}
+    accountEmail={userData.user?.email ?? undefined}
+    ownerId={ownerId}
+  >
+    {children}
+  </DashboardShell>;
 }

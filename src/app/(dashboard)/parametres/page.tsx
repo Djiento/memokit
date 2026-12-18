@@ -8,6 +8,7 @@ import { PreferencesSettings } from "@/features/settings/preferences-settings";
 import { ProfileSettings, type ProfileSettingsData } from "@/features/settings/profile-settings";
 import { SecuritySettings } from "@/features/settings/security-settings";
 import { createClient } from "@/lib/supabase/server";
+import { isRetryableSupabaseAuthError } from "@/lib/supabase/auth-errors";
 
 type SettingsPageProps = {
   searchParams: Promise<{ emailChanged?: string; requestedEmail?: string }>;
@@ -28,6 +29,9 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
     supabase.auth.getUser(),
     searchParams,
   ]);
+  if (isRetryableSupabaseAuthError(userError)) {
+    throw new Error("La session MemoKit est temporairement inaccessible. Vos données locales restent disponibles hors ligne.");
+  }
   if (userError || !userData.user) redirect("/connexion");
 
   const user = userData.user;

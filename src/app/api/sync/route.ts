@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import type { Json } from "@/types/database.types";
 import { createClient } from "@/lib/supabase/server";
+import { isRetryableSupabaseAuthError } from "@/lib/supabase/auth-errors";
 
 const uuid = z.uuid();
 const localMemoPayload = z.object({
@@ -106,13 +107,22 @@ function objectValue(value: Json | null) {
 async function authenticatedClient() {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) return null;
+  if (error) {
+    return {
+      response: isRetryableSupabaseAuthError(error)
+        ? json({ message: "La session Supabase est temporairement inaccessible.", retryable: true }, 503)
+        : json({ message: "La session a expiré ou doit être renouvelée." }, 401),
+    };
+  }
+  if (!data.user) {
+    return { response: json({ message: "Authentification requise." }, 401) };
+  }
   return { supabase, userId: data.user.id };
 }
 
 export async function GET() {
   const auth = await authenticatedClient();
-  if (!auth) return json({ message: "Authentification requise." }, 401);
+  if ("response" in auth) return auth.response;
 
   const [devices, conflicts] = await Promise.all([
     auth.supabase.rpc("sync_list_devices"),
@@ -150,7 +160,7 @@ export async function POST(request: NextRequest) {
   const input = parsed.data;
 
   const auth = await authenticatedClient();
-  if (!auth) return json({ message: "Authentification requise." }, 401);
+  if ("response" in auth) return auth.response;
   if (input.accountId !== auth.userId) {
     return json({ message: "Le compte actif a changé. Rechargez la page avant de synchroniser." }, 409);
   }

@@ -13,6 +13,8 @@ MemoKit uses Supabase Auth and server-side cookies for Next.js 16:
 - the Next.js proxy performs an optimistic session check;
 - layouts and Server Components verify the user again before rendering private data.
 
+Temporary Supabase Auth fetch errors (`AuthRetryableFetchError`) are not treated as a logout or redirected to the sign-in page. A private page that cannot be rendered offers a retry and a link to the offline shell. Local data is only selected for the previously verified account; private Server Actions and synchronization continue to require a valid Supabase session. When a session has expired, local memo changes stay queued and the user must reconnect before they can be synchronized.
+
 ## Routes
 
 - `/inscription`

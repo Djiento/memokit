@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useMemo, useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useActionState, useEffect, useMemo, useRef, useState, useTransition, type FormEvent } from "react";
 
 import type { MemoOptions, MemoType, MemoVisibility } from "@/features/memos/types";
 import { MemoContentField } from "@/features/memos/memo-content";
-import { memoSchema, type MemoFormState } from "@/features/memos/validation";
+import { memoSchema, normalizeMemoTags, type MemoFormState } from "@/features/memos/validation";
 import type { OfflineMemoRow } from "@/features/offline/store";
 
 type Action = (state: MemoFormState, formData: FormData) => Promise<MemoFormState>;
@@ -49,8 +48,8 @@ export function MemoForm({
   };
   submitLabel: string;
 }) {
-  const router = useRouter();
   const [state, formAction, pending] = useActionState<MemoFormState, FormData>(action, {});
+  const [, startTransition] = useTransition();
   const [memoType, setMemoType] = useState<MemoType>(initial?.memoType ?? "NOTE");
   const [content, setContent] = useState(initial?.content ?? "");
   const [categoryId, setCategoryId] = useState(initial?.categoryId ?? "");
@@ -61,6 +60,8 @@ export function MemoForm({
   const [offlineSaving, setOfflineSaving] = useState(false);
   const [offlineError, setOfflineError] = useState<string | null>(null);
   const [offlineFieldErrors, setOfflineFieldErrors] = useState<Record<string, string[]>>({});
+  const [checkingSession, setCheckingSession] = useState(false);
+  const submitLock = useRef(false);
   const technologies = useMemo(
     () => options.technologies.filter((technology) => technology.category_id === categoryId),
     [categoryId, options.technologies],
@@ -81,12 +82,9 @@ export function MemoForm({
     };
   }, []);
 
-  async function saveOffline(event: FormEvent<HTMLFormElement>) {
-    if (navigator.onLine) return;
-    event.preventDefault();
+  async function saveOffline(formData: FormData, sessionState?: "expired" | "unavailable") {
     setOfflineError(null);
     setOfflineFieldErrors({});
-    const formData = new FormData(event.currentTarget);
     const parsed = memoSchema.safeParse({
       title: formData.get("title"),
       description: formData.get("description"),
@@ -131,26 +129,16 @@ export function MemoForm({
         return;
       }
 
-      const tagNames = [...new Set(parsed.data.tags.split(",").map((name) => name.trim()).filter(Boolean))];
-      if (tagNames.some((name) => name.length > 50)) {
-        setOfflineError("Chaque tag doit contenir au maximum 50 caractères.");
+      const normalizedTags = normalizeMemoTags(parsed.data.tags);
+      if ("error" in normalizedTags) {
+        setOfflineError(normalizedTags.error);
         return;
       }
       const existingTags = [...options.tags, ...((previous?.tags as MemoOptions["tags"] | undefined) ?? [])];
-      const tags = tagNames.map((name) => {
-        const slug = name
-          .normalize("NFKD")
-          .replace(/[\u0300-\u036f]/g, "")
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-|-$/g, "");
-        const existing = existingTags.find((tag) => tag.name.toLocaleLowerCase("fr") === name.toLocaleLowerCase("fr"));
+      const tags = normalizedTags.tags.map(({ name, slug }) => {
+        const existing = existingTags.find((tag) => tag.slug === slug);
         return { id: existing?.id ?? crypto.randomUUID(), name, slug, color: existing?.color ?? null };
       });
-      if (tags.some((tag) => !tag.slug)) {
-        setOfflineError("Chaque tag doit contenir au moins une lettre ou un chiffre.");
-        return;
-      }
 
       const now = new Date().toISOString();
       const localMemo: OfflineMemoRow = {
@@ -178,13 +166,12 @@ export function MemoForm({
         isFavorite: previous?.isFavorite === true,
       };
       await store.saveMemo(ownerId, localMemo, memoId ? "UPDATE" : "CREATE");
-      if (navigator.onLine) {
-        router.push(`/memos/${localMemo.id}`);
-      } else {
-        // A full navigation lets the service worker serve the standalone offline shell.
-        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-        window.location.assign(`/memos/${localMemo.id}`);
-      }
+      const localRoute = `/memos/${localMemo.id}`;
+      const params = new URLSearchParams({ path: localRoute });
+      if (sessionState) params.set("session", sessionState);
+      window.location.assign(
+        new URL(`/pwa/offline.html?${params.toString()}`, window.location.origin).toString(),
+      );
     } catch (error) {
       setOfflineError(error instanceof Error ? error.message : "Le mémo n’a pas pu être enregistré localement.");
     } finally {
@@ -192,8 +179,61 @@ export function MemoForm({
     }
   }
 
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitLock.current || pending || offlineSaving) return;
+    submitLock.current = true;
+    setCheckingSession(true);
+    setOfflineError(null);
+
+    try {
+      const formData = new FormData(event.currentTarget);
+      if (!navigator.onLine) {
+        await saveOffline(formData);
+        return;
+      }
+
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 4000);
+      let response: Response;
+      try {
+        response = await fetch("/api/session", {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+      } catch (error) {
+        if (
+          error instanceof TypeError ||
+          (error instanceof DOMException && error.name === "AbortError")
+        ) {
+          await saveOffline(formData);
+          return;
+        }
+        throw error;
+      } finally {
+        window.clearTimeout(timeout);
+      }
+
+      if (response.status === 204) {
+        startTransition(() => formAction(formData));
+        return;
+      }
+      if (response.status === 401 || response.status === 503) {
+        await saveOffline(formData, response.status === 401 ? "expired" : "unavailable");
+        return;
+      }
+
+      setOfflineError("La session n’a pas pu être vérifiée. Le formulaire est conservé; réessayez.");
+    } catch (error) {
+      setOfflineError(error instanceof Error ? error.message : "La vérification de la session a échoué.");
+    } finally {
+      submitLock.current = false;
+      setCheckingSession(false);
+    }
+  }
+
   return (
-    <form action={formAction} className="memo-form" onSubmit={saveOffline}>
+    <form action={formAction} className="memo-form" onSubmit={handleSubmit}>
       {(state.message || offlineError) && <div className="memo-form-alert" role="alert">{offlineError || state.message}</div>}
       {isOffline && <p className="memo-form-alert" role="status">Hors ligne : ce formulaire enregistre uniquement sur cet appareil. Rien ne sera envoyé à Supabase.</p>}
       {options.technologies.length === 0 && (
@@ -315,8 +355,8 @@ export function MemoForm({
 
       <div className="memo-form-footer">
         <Link className="button button-secondary" href="/memos">Annuler</Link>
-        <button className="button button-primary" type="submit" disabled={pending || offlineSaving || options.technologies.length === 0}>
-          {pending || offlineSaving ? "Enregistrement…" : submitLabel}
+        <button className="button button-primary" type="submit" disabled={pending || offlineSaving || checkingSession || options.technologies.length === 0}>
+          {pending || offlineSaving || checkingSession ? "Vérification et enregistrement…" : submitLabel}
         </button>
       </div>
     </form>

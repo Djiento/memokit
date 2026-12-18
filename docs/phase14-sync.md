@@ -4,7 +4,7 @@
 
 La synchronisation prévue couvre les mémos, leurs tags associés et les favoris. Elle ne synchronise pas les catégories, technologies, collections, bibliothèque technologique, extensions/plugins, préférences ni pièces jointes. Les fichiers restent dans le bucket privé existant et ne sont jamais transférés automatiquement par le moteur.
 
-Le code client et serveur et la migration additive `supabase/migrations/20261218130000_phase14_memo_sync.sql` sont présents dans le dépôt. La migration n’a pas été appliquée sur Supabase Cloud. Tant que le propriétaire ne l’a pas appliquée au projet MemoKit `ufabmbnmsmxhmkqixplz`, les appels RPC de synchronisation sont indisponibles. Aucun test PostgreSQL ni test réel multiappareils n’a été exécuté dans cet environnement; les tests unitaires ne prouvent pas le déploiement distant.
+Le code client et serveur et la migration additive `supabase/migrations/20261218130000_phase14_memo_sync.sql` sont présents dans le dépôt. L’état réel de son application sur Supabase Cloud n’a pas été vérifié pendant cette phase; la dernière information fournie par le propriétaire indique que l’historique est synchronisé jusqu’à cette migration. Aucun test PostgreSQL ni test réel multiappareils n’a été exécuté dans cet environnement; les tests unitaires ne prouvent pas le déploiement distant.
 
 ## Architecture
 
@@ -17,7 +17,7 @@ Le code client et serveur et la migration additive `supabase/migrations/20261218
 
 ## États et traitement de la file
 
-`PENDING` attend l’envoi; `PROCESSING` identifie une tentative en cours; `FAILED` conserve un refus explicite; `CONFLICT` attend un choix utilisateur. Les opérations ne sont retirées qu’après un résultat `ACCEPTED`. Une coupure libère l’opération avec temporisation puis elle est rejouée avec le même ID. Une action Retenter crée une nouvelle clé d’idempotence et reprend le payload local actuel après un échec explicite. Les modifications et favoris non envoyés peuvent être consolidés; un mémo avec un conflit ou une opération non résolue n’est pas écrasé par un snapshot distant.
+`PENDING` attend l’envoi; `PROCESSING` identifie une tentative en cours; `FAILED` conserve un refus explicite; `CONFLICT` attend un choix utilisateur. Les opérations ne sont retirées qu’après un résultat `ACCEPTED`. Une coupure libère l’opération avec temporisation puis elle est rejouée avec le même ID. Les erreurs Supabase Auth transitoires sont renvoyées comme indisponibilité temporaire, pas comme une déconnexion; la file reste persistée et le prochain événement `online`, focus ou timer relance la synchro. Une session réellement absente/expirée reste une erreur d’authentification; la reconnexion est nécessaire avant l’envoi et aucune mutation locale n’est supprimée. Une action Retenter crée une nouvelle clé d’idempotence et reprend le payload local actuel après un échec explicite. Les modifications et favoris non envoyés peuvent être consolidés; un mémo avec un conflit ou une opération non résolue n’est pas écrasé par un snapshot distant.
 
 Une suppression est un tombstone versionné, pas une suppression physique. Une création qui a peut-être déjà été acceptée est rejouée à l’identique avant d’envoyer son tombstone, évitant la résurrection du mémo.
 
@@ -50,7 +50,7 @@ Le propriétaire doit configurer manuellement le Site URL et les Redirect URLs d
 3. Le propriétaire applique cette migration manuellement dans l’éditeur SQL du Dashboard Supabase.
 4. Vérifier ensuite les tables, fonctions, privilèges, RLS et la première synchronisation avec deux sessions de test distinctes.
 
-Ne pas exécuter `supabase db reset --remote`, ne pas pousser la migration depuis l’application et ne pas appliquer cette migration à un autre projet. La confirmation actuelle de l’historique distant s’arrête à la Phase 12; la Phase 14 n’y a pas été exécutée.
+Ne pas exécuter `supabase db reset --remote`, ne pas pousser la migration depuis l’application et ne pas appliquer cette migration à un autre projet. L’historique de production n’a pas été interrogé pendant cette session. La dernière information communiquée au projet indique qu’il est synchronisé jusqu’à la Phase 14; la procédure ci-dessus reste réservée à l’application manuelle autorisée.
 
 ## Dépannage
 

@@ -16,7 +16,7 @@ const validationModule = new Module(sourcePath);
 validationModule.filename = sourcePath;
 validationModule.paths = Module._nodeModulePaths(path.dirname(sourcePath));
 validationModule._compile(compiled, sourcePath);
-const { memoSchema } = validationModule.exports;
+const { memoSchema, normalizeMemoTags } = validationModule.exports;
 
 const validMemo = {
   title: "Mémo de test",
@@ -44,4 +44,14 @@ test("rejects empty titles, empty content, invalid relations and unsupported vis
   assert.equal(memoSchema.safeParse({ ...validMemo, content: "" }).success, false);
   assert.equal(memoSchema.safeParse({ ...validMemo, technologyId: "not-a-uuid" }).success, false);
   assert.equal(memoSchema.safeParse({ ...validMemo, visibility: "SECRET" }).success, false);
+});
+
+test("normalizes offline memo tags with the same slug deduplication rules as server writes", () => {
+  const result = normalizeMemoTags("Été, ete,  , Node.js");
+  assert.deepEqual(result.tags, [
+    { name: "ete", slug: "ete" },
+    { name: "Node.js", slug: "node-js" },
+  ]);
+  assert.match(normalizeMemoTags("!!!").error, /lettre ou un chiffre/);
+  assert.match(normalizeMemoTags("x".repeat(51)).error, /50 caractères/);
 });
