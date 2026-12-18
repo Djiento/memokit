@@ -53,9 +53,9 @@ No secret or SMTP credential belongs in this repository.
 Add only these variables to Vercel:
 
 ```dotenv
-NEXT_PUBLIC_SUPABASE_URL=https://ufabmbnmsmxhmkqixplz.supabase.co
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable-key>
-NEXT_PUBLIC_SITE_URL=https://<your-vercel-domain>
+SUPABASE_URL=https://ufabmbnmsmxhmkqixplz.supabase.co
+SUPABASE_PUBLISHABLE_KEY=<publishable-key>
+SITE_URL=https://<domain>
 ```
 
 Production callback URLs must match the exact Vercel domain. Add preview callback domains explicitly if preview authentication is required.

@@ -27,15 +27,15 @@ function fieldErrors(error: unknown) {
 }
 
 async function appOrigin() {
-  if (process.env.NEXT_PUBLIC_SITE_URL) {
-    return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
+  if (process.env.SITE_URL) {
+    return process.env.SITE_URL.replace(/\/$/, "");
   }
   const requestHeaders = await headers();
   const forwardedProto = requestHeaders.get("x-forwarded-proto");
   const forwardedHost = requestHeaders.get("x-forwarded-host");
   const host = forwardedHost ?? requestHeaders.get("host");
   if (host) return `${forwardedProto ?? "http"}://${host}`;
-  return "http://localhost:3000";
+  return "https://memokitdev.vercel.app";
 }
 
 function configurationError(): AuthActionState | null {
@@ -44,7 +44,7 @@ function configurationError(): AuthActionState | null {
     : {
         ok: false,
         message:
-          "Supabase n’est pas configuré sur ce serveur. Ajoutez NEXT_PUBLIC_SUPABASE_URL et NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY dans .env.local, puis redémarrez Next.js.",
+          "Supabase n’est pas configuré sur ce serveur. Ajoutez SUPABASE_URL et SUPABASE_PUBLISHABLE_KEY dans .env.local, puis redémarrez Next.js.",
       };
 }
 

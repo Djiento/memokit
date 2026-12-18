@@ -159,7 +159,7 @@ export async function requestEmailChangeAction(
     return { ok: false, message: "Cette adresse email est déjà associée à votre compte." };
   }
 
-  let origin = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
+  let origin = process.env.SITE_URL?.replace(/\/$/, "");
   if (!origin) {
     const requestHeaders = await headers();
     const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");

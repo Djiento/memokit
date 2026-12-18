@@ -24,12 +24,12 @@ Ouvrez <http://localhost:3000>. Pour créer le build de production, exécutez `n
 Copiez `.env.example` vers `.env.local` et vérifiez les valeurs du projet Supabase : l’URL dans **Project Settings → Data API**, et la clé publishable `sb_publishable_...` dans **Project Settings → API Keys**.
 
 ```dotenv
-NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
-NEXT_PUBLIC_SITE_URL=http://localhost:3000
+SUPABASE_URL=https://<project-ref>.supabase.co
+SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+SITE_URL=https:
 ```
 
-L’URL et la clé publishable sont publiques par conception et servent au client Supabase; elles ne remplacent pas les contrôles RLS. Ne placez jamais une clé `service_role` ou une clé secrète dans une variable `NEXT_PUBLIC_*`. `NEXT_PUBLIC_SITE_URL` doit correspondre à l’origine déclarée dans Supabase Auth pour les redirections.
+L’URL et la clé publishable sont publiques par conception et servent au client Supabase; elles ne remplacent pas les contrôles RLS. Ne placez jamais une clé `service_role` ou une clé secrète dans une variable `*`. `SITE_URL` doit correspondre à l’origine déclarée dans Supabase Auth pour les redirections.
 
 ## Architecture
 
