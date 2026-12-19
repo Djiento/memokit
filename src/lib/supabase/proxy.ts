@@ -35,6 +35,7 @@ export async function updateSession(request: NextRequest) {
     "/technologies",
     "/favoris",
     "/parametres",
+    "/mes-publications",
   ];
   const isPrivate = privatePrefixes.some((prefix) =>
     request.nextUrl.pathname === prefix || request.nextUrl.pathname.startsWith(`${prefix}/`),

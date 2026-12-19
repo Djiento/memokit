@@ -17,6 +17,7 @@ import "./phase08.css";
 import "./phase11.css";
 import "./phase13.css";
 import "./phase14.css";
+import "./community.css";
 import "./settings.css";
 
 export const metadata: Metadata = {

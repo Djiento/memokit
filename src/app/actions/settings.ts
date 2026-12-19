@@ -24,6 +24,9 @@ const profileSchema = z.object({
       z.string().regex(/^[A-Za-z0-9_]{3,30}$/, "Le nom d’utilisateur doit contenir 3 à 30 lettres, chiffres ou tirets bas."),
     ])),
   bio: z.string().trim().max(500, "La biographie ne peut pas dépasser 500 caractères."),
+  publicProfileEnabled: z.enum(["on", "off"]).transform((value) => value === "on").optional(),
+  publicJoinDate: z.enum(["on", "off"]).transform((value) => value === "on").optional(),
+  publicTechnologies: z.enum(["on", "off"]).transform((value) => value === "on").optional(),
 });
 
 const emailSchema = z.object({
@@ -96,6 +99,9 @@ export async function saveProfileAction(
     displayName: formData.get("displayName"),
     username: formData.get("username"),
     bio: formData.get("bio"),
+    publicProfileEnabled: formData.get("publicProfileEnabled") ? "on" : "off",
+    publicJoinDate: formData.get("publicJoinDate") ? "on" : "off",
+    publicTechnologies: formData.get("publicTechnologies") ? "on" : "off",
   });
   if (!parsed.success) return { ok: false, errors: getFieldErrors(parsed.error) };
 
@@ -108,6 +114,9 @@ export async function saveProfileAction(
       display_name: parsed.data.displayName,
       username: parsed.data.username,
       bio: parsed.data.bio || null,
+      public_profile_enabled: parsed.data.publicProfileEnabled ?? false,
+      public_join_date: parsed.data.publicJoinDate ?? false,
+      public_technologies: parsed.data.publicTechnologies ?? false,
       updated_at: new Date().toISOString(),
     })
     .eq("id", auth.user.id)

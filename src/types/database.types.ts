@@ -551,6 +551,9 @@ export type Database = {
           created_at: string
           display_name: string
           id: string
+          public_join_date: boolean
+          public_profile_enabled: boolean
+          public_technologies: boolean
           updated_at: string
           username: string | null
         }
@@ -562,6 +565,9 @@ export type Database = {
           created_at?: string
           display_name?: string
           id: string
+          public_join_date?: boolean
+          public_profile_enabled?: boolean
+          public_technologies?: boolean
           updated_at?: string
           username?: string | null
         }
@@ -572,9 +578,72 @@ export type Database = {
           created_at?: string
           display_name?: string
           id?: string
+          public_join_date?: boolean
+          public_profile_enabled?: boolean
+          public_technologies?: boolean
           updated_at?: string
           username?: string | null
         }
+        Relationships: []
+      }
+      community_saved_memos: {
+        Row: { id: string; user_id: string; memo_id: string; created_at: string }
+        Insert: { id?: string; user_id: string; memo_id: string; created_at?: string }
+        Update: { id?: string; user_id?: string; memo_id?: string; created_at?: string }
+        Relationships: []
+      }
+      community_reports: {
+        Row: {
+          id: string
+          reporter_id: string
+          memo_id: string | null
+          comment_id: string | null
+          report_type: Database["public"]["Enums"]["community_report_type"]
+          description: string | null
+          status: Database["public"]["Enums"]["community_report_status"]
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          reporter_id: string
+          memo_id?: string | null
+          comment_id?: string | null
+          report_type: Database["public"]["Enums"]["community_report_type"]
+          description?: string | null
+          status?: Database["public"]["Enums"]["community_report_status"]
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          reporter_id?: string
+          memo_id?: string | null
+          comment_id?: string | null
+          report_type?: Database["public"]["Enums"]["community_report_type"]
+          description?: string | null
+          status?: Database["public"]["Enums"]["community_report_status"]
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      memo_comments: {
+        Row: { id: string; memo_id: string; author_id: string; body: string; created_at: string; updated_at: string; deleted_at: string | null }
+        Insert: { id?: string; memo_id: string; author_id: string; body: string; created_at?: string; updated_at?: string; deleted_at?: string | null }
+        Update: { id?: string; memo_id?: string; author_id?: string; body?: string; created_at?: string; updated_at?: string; deleted_at?: string | null }
+        Relationships: []
+      }
+      memo_likes: {
+        Row: { memo_id: string; user_id: string; created_at: string }
+        Insert: { memo_id: string; user_id: string; created_at?: string }
+        Update: { memo_id?: string; user_id?: string; created_at?: string }
+        Relationships: []
+      }
+      memo_share_links: {
+        Row: { id: string; memo_id: string; owner_id: string; token_hash: string; created_at: string; revoked_at: string | null; last_used_at: string | null }
+        Insert: { id?: string; memo_id: string; owner_id: string; token_hash: string; created_at?: string; revoked_at?: string | null; last_used_at?: string | null }
+        Update: { id?: string; memo_id?: string; owner_id?: string; token_hash?: string; created_at?: string; revoked_at?: string | null; last_used_at?: string | null }
         Relationships: []
       }
       resource_updates: {
@@ -943,6 +1012,97 @@ export type Database = {
       }
     }
     Functions: {
+      community_add_comment: {
+        Args: { p_memo_id: string; p_body: string }
+        Returns: string
+      }
+      community_add_report: {
+        Args: {
+          p_comment_id: string | null
+          p_description: string | null
+          p_memo_id: string | null
+          p_report_type: Database["public"]["Enums"]["community_report_type"]
+        }
+        Returns: string
+      }
+      community_create_unlisted_share: {
+        Args: { p_memo_id: string }
+        Returns: string
+      }
+      community_delete_comment: {
+        Args: { p_comment_id: string }
+        Returns: boolean
+      }
+      community_get_comments: {
+        Args: { p_limit?: number; p_memo_id: string; p_offset?: number }
+        Returns: {
+          author_name: string
+          author_username: string | null
+          body: string
+          comment_id: string
+          created_at: string
+          is_mine: boolean
+          updated_at: string
+        }[]
+      }
+      community_get_profile: {
+        Args: { p_username: string }
+        Returns: Json
+      }
+      community_get_public_memo: {
+        Args: { p_memo_id: string }
+        Returns: Json
+      }
+      community_get_unlisted_memo: {
+        Args: { p_memo_id: string; p_token: string }
+        Returns: Json
+      }
+      community_revoke_unlisted_share: {
+        Args: { p_memo_id: string }
+        Returns: boolean
+      }
+      community_search_memos: {
+        Args: {
+          p_author?: string | null
+          p_category_id?: string | null
+          p_page?: number
+          p_page_size?: number
+          p_query?: string | null
+          p_sort?: string
+          p_tag?: string | null
+          p_technology_id?: string | null
+          p_type?: Database["public"]["Enums"]["memo_type"] | null
+        }
+        Returns: {
+          author_name: string
+          author_username: string | null
+          category_name: string | null
+          code_language: string | null
+          comment_count: number
+          description: string | null
+          like_count: number
+          memo_id: string
+          memo_type: Database["public"]["Enums"]["memo_type"]
+          published_at: string | null
+          tags: Json
+          technology_name: string | null
+          title: string
+          total_count: number
+          updated_at: string
+        }[]
+      }
+      community_toggle_like: {
+        Args: { p_memo_id: string }
+        Returns: Json
+      }
+      community_toggle_saved: {
+        Args: { p_memo_id: string }
+        Returns: Json
+      }
+      community_update_comment: {
+        Args: { p_body: string; p_comment_id: string }
+        Returns: boolean
+      }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       restore_user_backup: {
         Args: {
@@ -1167,6 +1327,8 @@ export type Database = {
     }
     Enums: {
       admin_role_type: "SUPER_ADMIN" | "ADMIN" | "MODERATOR"
+      community_report_status: "OUVERT" | "EN_COURS" | "TRAITE" | "REJETE"
+      community_report_type: "SPAM" | "CONTENU_INAPPROPRIE" | "CONTENU_TROMPEUR" | "VIOLATION_DROITS" | "AUTRE"
       developer_resource_type:
         | "LIBRARY"
         | "FRAMEWORK"

@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   BookMarked, BookmarkCheck, BookOpen, Boxes, ChevronDown, Clock3, FolderKanban, Heart, Home,
-  Layers3, LogOut, Menu, Puzzle, Rss, Search, Settings2, Tags, X,
+  Layers3, LogOut, Menu, Puzzle, Rss, Search, Settings2, Tags, Users, X,
 } from "lucide-react";
 
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -33,6 +33,13 @@ const navGroups = [
       { href: "/ma-bibliotheque", label: "Ma bibliothèque", icon: BookmarkCheck },
       { href: "/plugins", label: "Plugins et extensions", icon: Puzzle },
       { href: "/nouveautes", label: "Nouveautés", icon: Rss },
+    ],
+  },
+  {
+    label: "COMMUNAUTÉ",
+    items: [
+      { href: "/communaute", label: "Découvrir", icon: Users },
+      { href: "/mes-publications", label: "Mes publications", icon: Rss },
     ],
   },
   {

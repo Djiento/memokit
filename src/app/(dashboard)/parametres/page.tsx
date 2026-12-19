@@ -52,7 +52,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
   ] = await Promise.all([
     supabase
       .from("profiles")
-      .select("display_name, username, bio, avatar_url, created_at")
+      .select("display_name, username, bio, avatar_url, created_at, public_profile_enabled, public_join_date, public_technologies")
       .eq("id", user.id)
       .maybeSingle(),
     supabase
@@ -128,6 +128,9 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
         }).format(new Date(profileResult.data.created_at)),
         avatarUrl,
         avatarError,
+        publicProfileEnabled: profileResult.data.public_profile_enabled,
+        publicJoinDate: profileResult.data.public_join_date,
+        publicTechnologies: profileResult.data.public_technologies,
       }
     : null;
 

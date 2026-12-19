@@ -17,6 +17,9 @@ export type ProfileSettingsData = {
   createdAt: string;
   avatarUrl: string | null;
   avatarError: string | null;
+  publicProfileEnabled: boolean;
+  publicJoinDate: boolean;
+  publicTechnologies: boolean;
 };
 
 export function ProfileSettings({ profile }: { profile: ProfileSettingsData }) {
@@ -166,6 +169,21 @@ export function ProfileSettings({ profile }: { profile: ProfileSettingsData }) {
           <textarea id="profile-bio" name="bio" defaultValue={profile.bio} rows={3} maxLength={500} />
           {state.errors?.bio && <small className="settings-field-error">{state.errors.bio[0]}</small>}
         </div>
+        <fieldset className="settings-field settings-field-wide">
+          <legend>Visibilité du profil communautaire</legend>
+          <label>
+            <input type="checkbox" name="publicProfileEnabled" defaultChecked={profile.publicProfileEnabled} />
+            Activer mon profil public
+          </label>
+          <label>
+            <input type="checkbox" name="publicJoinDate" defaultChecked={profile.publicJoinDate} />
+            Afficher ma date d’inscription
+          </label>
+          <label>
+            <input type="checkbox" name="publicTechnologies" defaultChecked={profile.publicTechnologies} />
+            Afficher mes technologies publiques
+          </label>
+        </fieldset>
         {state.message && (
           <p className={state.ok ? "settings-status" : "settings-status settings-error"} role={state.ok ? "status" : "alert"}>
             {state.message}
